@@ -1,0 +1,52 @@
+# nmap-automation-suite -- staged scan lab
+# Reproduce the POC in under 30 minutes: two containers, one attacker with
+# nmap + python, one target that answers only on service ports (so the
+# discovery delta and the filtered-port delta both have something to show).
+#
+# Usage:
+#   docker compose -f nmap-automation-suite-lab.yml up -d
+#   docker compose -f nmap-automation-suite-lab.yml exec attacker bash
+#     python3 /opt/poc/nmap-automation-suite-poc.py 172.20.0.0/24
+#   docker compose -f nmap-automation-suite-lab.yml down
+#
+# The target deliberately drops ICMP and answers only on 22/445, which is
+# exactly the host class the default ping set misses and the tuned probe
+# set (-PS445) finds -- the core claim of the staged suite.
+
+services:
+  attacker:
+    image: instrumentisto/nmap:latest
+    container_name: nmaplab-attacker
+    command: sleep infinity
+    volumes:
+      - ../v5-poc/nmap-automation-suite-poc.py:/opt/poc/nmap-automation-suite-poc.py:ro
+    networks:
+      lab:
+        ipv4_address: 172.20.0.10
+    cap_add:
+      - NET_RAW        # SYN scan (-sS) needs raw sockets
+    # python3 + pip are installed once, one-shot, if the image lacks them:
+    #   docker compose exec attacker sh -c "which python3 || (apt-get update && apt-get install -y python3)"
+
+  target:
+    image: dperson/samba:latest
+    container_name: nmaplab-samba
+    environment:
+      - USERID=1000
+      - TZ=UTC
+    command: '-s "public;/share;no;no;no;all" -n'
+    networks:
+      lab:
+        ipv4_address: 172.20.0.20
+    # One-shot hardening to shape the lab's "filter" behavior:
+    #   docker compose exec target sh -c "iptables -A INPUT -p icmp -j DROP"
+    # (run inside the target; requires cap_add below)
+    cap_add:
+      - NET_ADMIN
+
+networks:
+  lab:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/24
