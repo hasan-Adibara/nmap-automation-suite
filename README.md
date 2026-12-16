@@ -147,12 +147,12 @@ v5-lab/nmap-automation-suite-lab.yml brings up an attacker image with nmap and a
 
 **Hasan Adibara** -- Pentest Team Lead (MTN Irancell), Red Team Operations, Web & Network Penetration Testing. PTES / OWASP / MITRE ATT&CK.
 
-## The senior layer
+## Harder problems
 
 ### Where it breaks at scale
 Staged-scan automation is the known craft; the senior surface is *scan economics under detection* — every scan decision is priced against what it triggers, and the senior suite records its own footprint: which ports probed, which services fingerprinted, what each stage would look like in the target's flow logs. At scale the automation's value is the follow-up logic (service-aware exploitation prompts, the diff against last scan), not the scanning itself.
 
-### The advanced variant
+### What senior operators do differently
 Two disciplines past staging: *the protocol-aware deep pass* (version detection and NSE selected per service class, with the honest note that scripting engines can crash legacy devices — the ROE-conformant suite knows which scans it must never run against which targets), and *the estate-diff mode* (the same suite re-run as a change detector: new services, new certificates, the shadow infrastructure that appears between engagements — this mode is what turns a pentest tool into a monitoring asset). The advanced artifact documents each stage's detection signature alongside its findings.
 
 ### The hand-off
